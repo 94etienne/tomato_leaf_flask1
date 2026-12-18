@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeafScope · Tomato leaf diagnosis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✳</div>
+        <div><strong>LeafScope</strong><span>Tomato health</span></div>
+      </div>
+      <div id="api-status" class="api-status"><span class="status-dot"></span> Connecting to API</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="intro">
+      <div>
+        <h1>Tomato leaf diagnosis</h1>
+        <p>Upload a clear photograph of a tomato leaf to identify signs of early blight, late blight, leaf mold, or a healthy leaf.</p>
+      </div>
+      <div class="model-stat" aria-label="Model evaluation">
+        <span>Held-out test accuracy</span>
+        <strong id="test-accuracy">—</strong>
+        <small id="test-count">EfficientNetB0</small>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel upload-panel" aria-labelledby="upload-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="upload-heading">Upload a leaf image</h2>
+            <p>One image at a time. JPG, PNG or WebP, up to 8 MB.</p>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+        <div id="drop-zone" role="group" aria-label="Image upload area" class="drop-zone">
+          <div id="upload-placeholder" class="upload-placeholder">
+            <div class="upload-icon" aria-hidden="true">
+              <span class="upload-arrow">↑</span>
+            </div>
+            <h3>Drag and drop your photo here</h3>
+            <span>or choose an image from your device</span>
+            <button class="secondary-button" id="choose-file" type="button">Browse files</button>
+          </div>
+          <div id="preview-container" class="preview-container" hidden>
+            <img id="preview" alt="Selected tomato leaf image">
+            <div class="preview-footer">
+              <div class="file-info">
+                <strong id="filename"></strong>
+                <small id="filesize"></small>
+              </div>
+              <button id="change-file" type="button" class="text-button">Change image</button>
+            </div>
+          </div>
+        </div>
+        <div class="options">
+          <label class="check-label">
+            <input id="explain" type="checkbox">
+            <span><strong>Explain the prediction</strong><small>Generate a Grad-CAM attention heatmap</small></span>
+          </label>
+          <button id="reset-button" type="button" class="text-button" disabled>Clear</button>
+        </div>
+        <button id="analyze-button" class="primary-button" type="button" disabled>
+          <span id="analyze-label">Analyze leaf</span><span id="analyze-icon" aria-hidden="true">→</span>
+        </button>
+        <p id="input-message" class="input-message" role="status" aria-live="polite"></p>
+        <div class="screening-note">
+          <span class="shield" aria-hidden="true">✓</span>
+          <p><strong>Input screening is required.</strong> Photos that do not clearly show a tomato leaf, or predictions that are uncertain, are ignored.</p>
+        </div>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="results-heading" aria-live="polite">
+        <div class="panel-heading">
+          <div><h2 id="results-heading">Analysis result</h2><p>Classification and explainability</p></div>
+          <span id="result-badge" class="result-badge neutral">Awaiting image</span>
+        </div>
+        <div id="empty-result" class="empty-result">
+          <div class="empty-icon" aria-hidden="true">✳</div>
+          <h3>No analysis yet</h3>
+          <p>Choose a tomato leaf photo and select Analyze leaf. The result will appear here.</p>
+        </div>
+
+        <div id="loading-result" class="empty-result" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <h3>Checking your image…</h3>
+          <p>Screening the image and, if accepted, identifying the disease. First use may need to download the screening model.</p>
+        </div>
+
+        <div id="rejected-result" class="empty-result rejection" hidden>
+          <div class="reject-icon" aria-hidden="true">!</div>
+          <h3 id="reject-title">Image not accepted</h3>
+          <p id="reject-message"></p>
+          <strong>No diagnosis was returned.</strong>
+        </div>
+
+        <div id="accepted-result" hidden>
+          <div id="prediction-banner" class="prediction-banner">
+            <div class="prediction-name">
+              <span>Predicted class</span>
+              <h3 id="predicted-class"></h3>
+              <p id="prediction-description"></p>
+            </div>
+            <div class="confidence">
+              <strong id="confidence"></strong>
+              <span>Model confidence</span>
+            </div>
+          </div>
+          <h3 class="subheading">Class probabilities</h3>
+          <div id="probability-list" class="probability-list"></div>
+          <p class="model-caveat">Model confidence is not a guaranteed diagnosis. Field verification is recommended.</p>
+
+          <div id="explanation-section" class="explanation-section" hidden>
+            <div class="section-label"><h3 class="subheading">Grad-CAM explanation</h3><span>Positive attention</span></div>
+            <div class="explanation-grid">
+              <figure><img id="original-explanation" alt="Original uploaded image"><figcaption>Original</figcaption></figure>
+              <figure><img id="heatmap" alt="Grad-CAM overlay of positive class evidence"><figcaption>Attention overlay</figcaption></figure>
+            </div>
+            <div class="heat-legend"><span>Lower attention</span><div class="heat-ramp"></div><span>Higher attention</span></div>
+            <p class="model-caveat">Highlights features supporting the selected class; not a lesion segmentation mask.</p>
+          </div>
+          <p id="explanation-warning" class="input-message" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="examples-panel" aria-labelledby="examples-heading">
+      <div class="examples-heading"><h2 id="examples-heading">Supported classes</h2><p>Dataset illustration crops · Select an example to try the interface.</p></div>
+      <div class="examples-grid">
+        <button class="sample-card" data-sample="early_blight" type="button">
+          <img src="{{ url_for('static', filename='samples/early_blight.jpg') }}" alt="Early blight tomato leaf example">
+          <span><strong>Early blight</strong><small>Try example <span aria-hidden="true">→</span></small></span>
+        </button>
+        <button class="sample-card" data-sample="healthy" type="button">
+          <img src="{{ url_for('static', filename='samples/healthy.jpg') }}" alt="Healthy tomato leaf example">
+          <span><strong>Healthy</strong><small>Try example <span aria-hidden="true">→</span></small></span>
+        </button>
+        <button class="sample-card" data-sample="late_blight" type="button">
+          <img src="{{ url_for('static', filename='samples/late_blight.jpg') }}" alt="Late blight tomato leaf example">
+          <span><strong>Late blight</strong><small>Try example <span aria-hidden="true">→</span></small></span>
+        </button>
+        <button class="sample-card" data-sample="leaf_mold" type="button">
+          <img src="{{ url_for('static', filename='samples/leaf_mold.jpg') }}" alt="Leaf mold tomato leaf example">
+          <span><strong>Leaf mold</strong><small>Try example <span aria-hidden="true">→</span></small></span>
+        </button>
+      </div>
+    </section>
+
+    <footer><span>LeafScope · AI-assisted plant health</span><span>Photos processed locally by the Flask server, not stored by this app.</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

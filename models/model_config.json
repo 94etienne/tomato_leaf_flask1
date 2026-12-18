@@ -1,0 +1,93 @@
+{
+  "architecture": "EfficientNetB0",
+  "class_names": [
+    "early_blight",
+    "healthy",
+    "late_blight",
+    "leaf_mold"
+  ],
+  "class_to_index": {
+    "early_blight": 0,
+    "healthy": 1,
+    "late_blight": 2,
+    "leaf_mold": 3
+  },
+  "input_shape": [
+    null,
+    224,
+    224,
+    3
+  ],
+  "input_dtype": "float32",
+  "color_mode": "RGB",
+  "pixel_range": [
+    0,
+    255
+  ],
+  "resize": "Pillow bilinear; EXIF orientation corrected; direct resize",
+  "preprocessing": "EfficientNetB0 internal rescaling; do not normalize again",
+  "task": "single-label four-class tomato leaf disease classification",
+  "seed": 42,
+  "training_policy": "mixed_float16",
+  "selected_stage": "fine_tuned",
+  "selected_head_hyperparameters": {
+    "tag": "head_A",
+    "units": 256,
+    "dropout": 0.4,
+    "l2": 0.0001,
+    "lr": 0.001
+  },
+  "fine_tune_layers": 30,
+  "fine_tune_lr": 1e-05,
+  "split_counts": {
+    "train": 558,
+    "validation": 120,
+    "test": 120
+  },
+  "dhash_grouping": true,
+  "real_capture_groups_provided": false,
+  "selected_deployment_format": "keras_trained",
+  "deployment_model_filename": "tomato_disease_deploy.keras",
+  "trained_keras_filename": "tomato_disease_classifier.keras",
+  "xai_keras_filename": "tomato_disease_inference.keras",
+  "validation_acceptance": {
+    "max_macro_f1_drop": 0.005,
+    "max_class_recall_drop": 0.03,
+    "float32_accepted": false
+  },
+  "selected_trained_test_metrics": {
+    "accuracy": 0.925,
+    "balanced_accuracy": 0.9249999999999999,
+    "macro_precision": 0.9262934645999162,
+    "macro_recall": 0.9249999999999999,
+    "macro_f1": 0.9244999865406874,
+    "weighted_f1": 0.9244999865406875,
+    "macro_roc_auc_ovr": 0.9937962962962963,
+    "macro_average_precision": 0.9833163548138157,
+    "log_loss": 0.21664830834946436,
+    "mcc": 0.9007509388039852,
+    "cohen_kappa": 0.9
+  },
+  "selected_deployment_test_metrics": {
+    "accuracy": 0.925,
+    "balanced_accuracy": 0.9249999999999999,
+    "macro_precision": 0.9262934645999162,
+    "macro_recall": 0.9249999999999999,
+    "macro_f1": 0.9244999865406874,
+    "weighted_f1": 0.9244999865406875,
+    "macro_roc_auc_ovr": 0.9937962962962963,
+    "macro_average_precision": 0.9833163548138157,
+    "log_loss": 0.21664830834946436,
+    "mcc": 0.9007509388039852,
+    "cohen_kappa": 0.9
+  },
+  "deployment_test_latency": {},
+  "tensorflow_version": "2.21.0",
+  "limitations": [
+    "Only four supported classes; no explicit unknown-class detector.",
+    "Softmax scores are not necessarily calibrated probabilities.",
+    "Known/perceptual groups reduce but do not eliminate leakage risk.",
+    "Independent field validation is required for real agricultural deployment.",
+    "Grad-CAM and occlusion are approximate interpretations, not causal evidence."
+  ]
+}
