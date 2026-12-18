@@ -47,12 +47,16 @@ ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 # A local, pre-fetched checkpoint is preferred over downloading during analysis.
 LOCAL_CLIP_DIR = MODEL_DIR / "clip_guard"
 CLIP_REPO = "openai/clip-vit-base-patch32"
+
 CLIP_MODEL = os.getenv(
     "CLIP_MODEL",
     str(LOCAL_CLIP_DIR)
     if (LOCAL_CLIP_DIR / "config.json").is_file()
-    and (LOCAL_CLIP_DIR / "model.safetensors").is_file()
-    else CLIP_REPO,
+    and (
+        (LOCAL_CLIP_DIR / "model.safetensors").is_file()
+        or (LOCAL_CLIP_DIR / "pytorch_model.bin").is_file()
+    )
+    else CLIP_REPO
 )
 
 # Preserve the original experimental screening and confidence thresholds.
