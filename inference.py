@@ -150,7 +150,10 @@ class TomatoLeafGuard:
                 logger.warning("CLIP: loading checkpoint %s", self.model_ref)
                 processor = CLIPProcessor.from_pretrained(self.model_ref, use_fast=False)
                 model = CLIPModel.from_pretrained(
-                    self.model_ref, use_safetensors=True, low_cpu_mem_usage=True
+                    self.model_ref,
+                    use_safetensors=None,
+                    weights_only=True,
+                    low_cpu_mem_usage=True
                 ).to("cpu").eval()
                 self.torch, self.processor, self.model = torch, processor, model
                 logger.warning("CLIP: checkpoint loaded")
